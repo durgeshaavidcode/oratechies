@@ -2,7 +2,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import federation from '@originjs/vite-plugin-federation';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? '/admin-mfe/' : '/',
   plugins: [
     react(),
     federation({
@@ -27,9 +28,9 @@ export default defineConfig({
     cors: true
   },
   build: {
-    target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
+    target: 'esnext',
     cssTarget: 'safari14',
     minify: false,
     modulePreload: false,
   }
-});
+}));

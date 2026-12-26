@@ -22,8 +22,8 @@ export default defineConfig(({ command, mode }) => {
 	const hostEnv = loadEnv(mode, hostAppDirectory, '');
 	const rootEnv = loadEnv(mode, workspaceRoot, '');
 	const remoteBase = normalizeRemoteBase(
-		rootEnv.REMOTE_HOST || hostEnv.REMOTE_HOST || rootEnv.VITE_MFE_BASE_URL,
-	);
+		rootEnv.REMOTE_HOST || hostEnv.REMOTE_HOST || rootEnv.VITE_MFE_BASE_URL || process.env.URL,
+	) || 'http://localhost:5000';
 	const remotes = isDevelopmentServer
 		? {}
 		: {

@@ -1,26 +1,22 @@
-# Local dev proxies (commented out for production)
-# [[redirects]]
-#   from = "/auth-mfe/*"
-#   to = "http://localhost:5001/:splat"
-#   status = 200
-#   force = true
-#
-# [[redirects]]
-#   from = "/admin-mfe/*"
-#   to = "http://localhost:5002/:splat"
-#   status = 200
-#   force = true
-# Netlify configuration file for monorepo deployment
+# All MFEs are built and copied into the host publish directory, so Netlify
+# serves host and remote assets from the same origin without proxying ports.
 
 [build]
   publish = "host-app/dist"
-  command = "npm install --legacy-peer-deps && npm run build:application && npm run build:auth && npm run build:admin && npm run build:host && mkdir -p host-app/dist/application-mfe host-app/dist/auth-mfe host-app/dist/admin-mfe && cp -R application-mfe/dist/* host-app/dist/application-mfe/ && cp -R auth-mfe/dist/* host-app/dist/auth-mfe/ && cp -R admin-mfe/dist/* host-app/dist/admin-mfe/"
-# Redirect all requests to index.html for SPA
+  command = "npm install --legacy-peer-deps && npm run build:all && mkdir -p host-app/dist/application-mfe host-app/dist/auth-mfe host-app/dist/admin-mfe && cp -R application-mfe/dist/* host-app/dist/application-mfe/ && cp -R auth-mfe/dist/* host-app/dist/auth-mfe/ && cp -R admin-mfe/dist/* host-app/dist/admin-mfe/"
+
+[build.environment]
+  REMOTE_HOST = "https://oratechies.netlify.app"
+  VITE_AUTH_API_BASE_URL = "http://34.227.149.84:8084/api/v1/"
+
+# Keep API routing before the SPA fallback.
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/:splat"
   status = 200
 
+# Vite's subpath bases point each federated remote at these same-origin folders.
+# Netlify serves real files from these directories before applying the SPA fallback.
 [[redirects]]
   from = "/*"
   to = "/index.html"
