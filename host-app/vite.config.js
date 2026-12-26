@@ -1,83 +1,69 @@
-import os from 'os';
-import { defineConfig } from 'vite';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import federation from '@originjs/vite-plugin-federation';
 
-function getLocalIPAddress() {
-	const nets = os.networkInterfaces();
-	for (const name of Object.keys(nets)) {
-		for (const net of nets[name] || []) {
-			if (net.family === 'IPv4' && !net.internal) {
-				return net.address;
-			}
-		}
+const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const hostAppDirectory = path.dirname(fileURLToPath(import.meta.url));
+
+const normalizeRemoteBase = (value) => {
+	const base = value?.trim().replace(/\/+$/, '');
+
+	if (!base) {
+		return '';
 	}
-	return undefined;
-}
 
-const REMOTE_HOST = 'localhost';
+	return /^https?:\/\//i.test(base) ? base : `https://${base}`;
+};
 
-export default defineConfig(({ mode }) => {
-	const remoteEntryPath =
-		mode === 'production'
-			? `https://oratechies.netlify.app/auth-mfe/assets/remoteEntry.js`
-			: `http://${REMOTE_HOST}:5001/remoteEntry.js`;
-
-	// const adminRemoteEntryPath = `http://${REMOTE_HOST}:5002/remoteEntry.js`;
-
-	const adminRemoteEntryPath =
-		mode == 'production'
-			? `https://oratechies.netlify.app/admin-mfe/assets/remoteEntry.js`
-			: `http://${REMOTE_HOST}:5002/remoteEntry.js`;
+export default defineConfig(({ command, mode }) => {
+	const isDevelopmentServer = command === 'serve';
+	const hostEnv = loadEnv(mode, hostAppDirectory, '');
+	const rootEnv = loadEnv(mode, workspaceRoot, '');
+	const remoteBase = normalizeRemoteBase(
+		rootEnv.REMOTE_HOST || hostEnv.REMOTE_HOST || rootEnv.VITE_MFE_BASE_URL,
+	);
+	const remotes = isDevelopmentServer
+		? {}
+		: {
+				auth_mfe: `${remoteBase}/auth-mfe/assets/remoteEntry.js`,
+				admin_mfe: `${remoteBase}/admin-mfe/assets/remoteEntry.js`,
+				application_mfe: `${remoteBase}/application-mfe/assets/remoteEntry.js`,
+			};
 
 	return {
+		envDir: '..',
+		resolve: {
+			alias: isDevelopmentServer
+				? [
+						{ find: 'auth_mfe', replacement: path.resolve(workspaceRoot, 'auth-mfe/src') },
+						{ find: 'admin_mfe', replacement: path.resolve(workspaceRoot, 'admin-mfe/src') },
+						{ find: 'application_mfe', replacement: path.resolve(workspaceRoot, 'application-mfe/src') },
+					]
+				: [],
+		},
 		plugins: [
 			react(),
 			federation({
 				name: 'host_app',
-				remotes: {
-					auth_mfe: remoteEntryPath,
-					admin_mfe: adminRemoteEntryPath,
-				},
-				shared: ['react', 'react-dom', 'react-router-dom', 'react-redux'],
+				remotes,
+				shared: [
+					'react',
+					'react-dom',
+					'react-router-dom',
+					'react-redux',
+				],
 			}),
-			{
-				name: 'force-cors',
-				configureServer(server) {
-					server.middlewares.use((_req, res, next) => {
-						res.setHeader('Access-Control-Allow-Origin', '*');
-						res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-						res.setHeader(
-							'Access-Control-Allow-Headers',
-							'Origin, X-Requested-With, Content-Type, Accept',
-						);
-						next();
-					});
-				},
-				configurePreviewServer(server) {
-					server.middlewares.use((_req, res, next) => {
-						res.setHeader('Access-Control-Allow-Origin', '*');
-						res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-						res.setHeader(
-							'Access-Control-Allow-Headers',
-							'Origin, X-Requested-With, Content-Type, Accept',
-						);
-						next();
-					});
-				},
-			},
 		],
-		optimizeDeps: {
-			// exclude: ['authMfe', 'adminMfe']
-		},
 		server: {
 			port: 5000,
 			strictPort: true,
 			host: true,
-			cors: true, // Allow micro-frontends to bypass cross-origin blocks
+			fs: { allow: [workspaceRoot] },
 		},
 		build: {
-			target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
+			target: 'esnext',
 			cssTarget: 'safari14',
 			minify: false,
 			modulePreload: false,

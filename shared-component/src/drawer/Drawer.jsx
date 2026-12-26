@@ -11,13 +11,20 @@ import ListItemText from '@mui/material/ListItemText';
 import InboxIcon from '@mui/icons-material/MoveToInbox';
 import MailIcon from '@mui/icons-material/Mail';
 import MenuIcon from '@mui/icons-material/Menu';
+import LogoutIcon from '@mui/icons-material/Logout';
 import LoginIcon from "@mui/icons-material/Login";
 import PersonAddAlt1Icon from "@mui/icons-material/PersonAddAlt1";
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import StyledButton from '../button/Button';
+import { getAccessToken } from '../../../auth-mfe/src/services/accessToken';
+import { logoutUser } from '../../../auth-mfe/src/store/signupSlice';
 
 export default function SideDrawer() {
 	const [open, setOpen] = React.useState(false);
+	const navigate = useNavigate();
+	const dispatch = useDispatch();
+	const isAuthenticated = Boolean(getAccessToken());
 
 	const toggleDrawer = (newOpen) => () => {
 		setOpen(newOpen);
@@ -61,16 +68,33 @@ export default function SideDrawer() {
 			</List>
 			<Divider />
 			<List>
-				<Box  sx={{ m: 2 }}>
-					<Link key="/auth" to="/auth" className="jf-signin">
-						<StyledButton startIcon={<LoginIcon />} variant="outlined">Login</StyledButton>
-					</Link>
-				</Box>
-				<Box sx={{ m: 2 }}>
-					<Link key="/auth" to="/auth" className="jf-signin">
-						<StyledButton startIcon={<PersonAddAlt1Icon />}>Sign in</StyledButton>
-					</Link>
-				</Box>
+				{isAuthenticated ? (
+					<Box sx={{ m: 2 }}>
+						<StyledButton
+							startIcon={<LogoutIcon />}
+							variant="contained"
+							onClick={() => {
+								dispatch(logoutUser());
+								navigate('/auth', { replace: true });
+							}}
+						>
+							Logout
+						</StyledButton>
+					</Box>
+				) : (
+					<>
+						<Box sx={{ m: 2 }}>
+							<Link to="/auth" className="jf-signin">
+								<StyledButton startIcon={<LoginIcon />} variant="outlined">Login</StyledButton>
+							</Link>
+						</Box>
+						<Box sx={{ m: 2 }}>
+							<Link to="/auth" className="jf-signin">
+								<StyledButton startIcon={<PersonAddAlt1Icon />}>Sign up</StyledButton>
+							</Link>
+						</Box>
+					</>
+				)}
 			</List>
 		</Box>
 	);

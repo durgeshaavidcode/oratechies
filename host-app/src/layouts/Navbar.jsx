@@ -1,8 +1,11 @@
-import { AppBar, Toolbar, IconButton, Badge, Avatar, InputBase, Box } from "@mui/material";
+import { AppBar, Toolbar, IconButton, Badge, Avatar, InputBase, Box, Button } from "@mui/material";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import SearchIcon from "@mui/icons-material/Search";
 import MenuIcon from "@mui/icons-material/Menu";
-import { Link, useLocation } from "react-router-dom";
+import LogoutIcon from "@mui/icons-material/Logout";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { logoutUser } from "../../../auth-mfe/src/store/signupSlice";
 
 const NAV = [
   { label: "Dashboard", to: "/dashboard" },
@@ -14,7 +17,14 @@ const NAV = [
 
 export default function Navbar({ onMenuClick }) {
   const loc = useLocation();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
   const isActive = (to) => loc.pathname === to || loc.pathname.startsWith(to + "/");
+
+  const handleLogout = () => {
+    dispatch(logoutUser());
+    navigate('/auth', { replace: true });
+  };
 
   return (
     <AppBar
@@ -93,6 +103,13 @@ export default function Navbar({ onMenuClick }) {
         <Link to="/profile/edit" className="no-underline">
           <Avatar sx={{ width: 32, height: 32, bgcolor: "#00558B", fontSize: 14 }}>AR logo</Avatar>
         </Link>
+        <Button
+          onClick={handleLogout}
+          startIcon={<LogoutIcon />}
+          sx={{ color: 'white', textTransform: 'none', whiteSpace: 'nowrap' }}
+        >
+          Logout
+        </Button>
       </Toolbar>
     </AppBar>
   );

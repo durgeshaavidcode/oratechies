@@ -22,6 +22,8 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import LoginIcon from "@mui/icons-material/Login";
 import PersonAddAlt1Icon from "@mui/icons-material/PersonAddAlt1";
 import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import OratechiesLogo from '../../assets/oratechiesLogo.svg';
 // @ts-ignore: CSS module declarations are not available in this project setup
 import './Header.css';
@@ -29,6 +31,9 @@ import StyledButton from '../button/Button';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import React from 'react';
 import SideDrawer from '../drawer/Drawer';
+import { getAccessToken } from '../../../auth-mfe/src/services/accessToken';
+import { logoutUser } from '../../../auth-mfe/src/store/signupSlice';
+import LogoutIcon from '@mui/icons-material/Logout';
 
 const HomeIcon = (props) => {
 	return (
@@ -38,6 +43,9 @@ const HomeIcon = (props) => {
 	);
 };
 export default function Header() {
+	const navigate = useNavigate();
+	const dispatch = useDispatch();
+	const isAuthenticated = Boolean(getAccessToken());
 	const id = React.useId();
 	const buttonId = `${id}-button`;
 	const menuId = `${id}-menu`;
@@ -91,12 +99,27 @@ export default function Header() {
 				</Box>
 
 				<nav className="jf-nav-link jf-nav">
-					<Link key="/auth" to="/auth" className="jf-signin">
-						<StyledButton startIcon={<LoginIcon />}  variant="outlined">Login</StyledButton>
-					</Link>
-					<Link key="/auth" to="/auth" className="jf-signin">
-						<StyledButton startIcon={<PersonAddAlt1Icon />} variant="contained">Sign Up</StyledButton>
-					</Link>
+					{isAuthenticated ? (
+						<StyledButton
+							startIcon={<LogoutIcon />}
+							variant="contained"
+							onClick={() => {
+								dispatch(logoutUser());
+								navigate('/auth', { replace: true });
+							}}
+						>
+							Logout
+						</StyledButton>
+					) : (
+						<>
+							<Link to="/auth" className="jf-signin">
+								<StyledButton startIcon={<LoginIcon />} variant="outlined">Login</StyledButton>
+							</Link>
+							<Link to="/auth" className="jf-signin">
+								<StyledButton startIcon={<PersonAddAlt1Icon />} variant="contained">Sign Up</StyledButton>
+							</Link>
+						</>
+					)}
 				</nav>
 
         <div class="jf-nav-drawer">

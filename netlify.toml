@@ -14,7 +14,7 @@
 
 [build]
   publish = "host-app/dist"
-  command = "npm install --legacy-peer-deps && npm run build:auth && npm run build:admin && npm run build:host && mkdir -p host-app/dist/auth-mfe && mkdir -p host-app/dist/admin-mfe && cp -R auth-mfe/dist/* host-app/dist/auth-mfe/ 2>/dev/null || true && cp -R admin-mfe/dist/* host-app/dist/admin-mfe/ 2>/dev/null || true"
+  command = "npm install --legacy-peer-deps && npm run build:application && npm run build:auth && npm run build:admin && npm run build:host && mkdir -p host-app/dist/application-mfe host-app/dist/auth-mfe host-app/dist/admin-mfe && cp -R application-mfe/dist/* host-app/dist/application-mfe/ && cp -R auth-mfe/dist/* host-app/dist/auth-mfe/ && cp -R admin-mfe/dist/* host-app/dist/admin-mfe/"
 # Redirect all requests to index.html for SPA
 [[redirects]]
   from = "/api/*"

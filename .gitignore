@@ -35,5 +35,6 @@ yalc.lock
 .env.*
 **/.env
 **/.env.*
+!.env.example
 
 

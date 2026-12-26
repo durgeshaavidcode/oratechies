@@ -1,39 +1,47 @@
 import React, { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   Box,
   TextField,
-  Button,
   Typography,
   Checkbox,
   FormControlLabel,
   Link,
   Divider,
-  Stack,
   Alert,
 } from '@mui/material';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import StyledButton from 'shared-ui/src/button/Button';
+import { loginUser } from '../store/signupSlice';
 
-const LoginForm: React.FC<{ handleLogin?: (e?: React.FormEvent) => void }> = ({ handleLogin }) => {
+const LoginForm: React.FC<{
+  handleLogin?: (e?: React.FormEvent) => void;
+  onSignupClick?: () => void;
+  onUserNotFound?: () => void;
+  signupCompleted?: boolean;
+}> = ({ handleLogin, onSignupClick, onUserNotFound, signupCompleted = false }) => {
+  const dispatch = useDispatch<any>();
+  const { status, error } = useSelector((state: any) => state.auth.login);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
+  const isSubmitting = status === 'loading';
 
-  const handleSocialLogin = () => {
-    console.log('Login with provider:');
-    if (handleLogin) {
-      handleLogin();
+  const handleSubmitClick = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    try {
+      await dispatch(loginUser({ username: email, password })).unwrap();
+      handleLogin?.(e);
+    } catch (loginError: any) {
+      if (loginError?.userNotFound) {
+        onUserNotFound?.();
+        return;
+      }
+
+      // The rejected request message is displayed from Redux state below.
     }
   };
-
-  const handleSubmitClick = (e: React.FormEvent) => {
-    // e.preventDefault();
-    if (handleLogin) {
-      handleLogin(e);
-    }
-  };
-
-  const noOps = () => {};
 
   return (
     <Box
@@ -56,7 +64,7 @@ const LoginForm: React.FC<{ handleLogin?: (e?: React.FormEvent) => void }> = ({ 
           fontSize: { xs: '1.75rem', md: '2rem' },
         }}
       >
-        Welcome Back!
+        Welcome back!
       </Typography>
       <Typography
         variant="body1"
@@ -66,7 +74,7 @@ const LoginForm: React.FC<{ handleLogin?: (e?: React.FormEvent) => void }> = ({ 
           fontSize: '0.95rem',
         }}
       >
-        Login to continue your Oracle career journey
+        Log in to continue your Oracle career journey
       </Typography>
 
       {/* Email */}
@@ -74,6 +82,8 @@ const LoginForm: React.FC<{ handleLogin?: (e?: React.FormEvent) => void }> = ({ 
         fullWidth
         label="Email Address"
         type="email"
+        required
+        autoComplete="username"
         variant="outlined"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
@@ -100,6 +110,8 @@ const LoginForm: React.FC<{ handleLogin?: (e?: React.FormEvent) => void }> = ({ 
         fullWidth
         label="Password"
         type="password"
+        required
+        autoComplete="current-password"
         variant="outlined"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
@@ -165,15 +177,26 @@ const LoginForm: React.FC<{ handleLogin?: (e?: React.FormEvent) => void }> = ({ 
         </Link>
       </Box>
 
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+      {signupCompleted && (
+        <Alert severity="success" sx={{ mb: 2 }}>
+          Account created. Log in with your new credentials.
+        </Alert>
+      )}
+
       {/* Login Button */}
       <StyledButton
         type="submit"
-          onClick={noOps}
         fullWidth
         variant="contained"
         size="large"
+        disabled={isSubmitting}
       >
-        Login
+        {isSubmitting ? 'Logging in…' : 'Login'}
       </StyledButton>
 
       {/* Divider */}
@@ -210,7 +233,9 @@ const LoginForm: React.FC<{ handleLogin?: (e?: React.FormEvent) => void }> = ({ 
       >
         New to Oratechies?{' '}
         <Link
-          href="#"
+          component="button"
+          type="button"
+          onClick={onSignupClick}
           underline="none"
           sx={{
             color: '#d8030b',

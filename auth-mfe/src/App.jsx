@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Box, CssBaseline, Grid, Paper, Stack, ThemeProvider, Typography, createTheme } from '@mui/material';
 import BrandingPanel from './components/BrandingPanel';
 import LoginForm from './components/LoginForm';
+import SignupForm from './components/SignupForm';
 import WorkIcon from '@mui/icons-material/Work';
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
@@ -26,7 +27,16 @@ const stats = [
   { icon: <VerifiedUserIcon />, value: "100%", label: "Oracle Jobs. Only Oracle." },
 ];
 
-const App = ({ handleLogin }) => {
+const App = ({ handleLogin, onUserNotFound }) => {
+  const [page, setPage] = useState('login');
+  const [signupCompleted, setSignupCompleted] = useState(false);
+
+  const showLogin = () => setPage('login');
+  const showSignup = () => {
+    setSignupCompleted(false);
+    setPage('signup');
+  };
+
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
@@ -91,7 +101,22 @@ const App = ({ handleLogin }) => {
               py: { xs: 3.5, sm: 4.5 },
             }}
           >
-            <LoginForm handleLogin={handleLogin} />
+            {page === 'signup' ? (
+              <SignupForm
+                onLoginClick={showLogin}
+                onSignupComplete={() => {
+                  setSignupCompleted(true);
+                  showLogin();
+                }}
+              />
+            ) : (
+              <LoginForm
+                handleLogin={handleLogin}
+                onSignupClick={showSignup}
+                onUserNotFound={onUserNotFound || showSignup}
+                signupCompleted={signupCompleted}
+              />
+            )}
           </Box>
         </Box>
         

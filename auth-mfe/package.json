@@ -9,14 +9,16 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@reduxjs/toolkit": "^2.12.0",
+    "axios": "^1.16.1",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-redux": "^9.3.0",
     "react-router-dom": "^6.26.0",
-    "shared-ui": "file:../shared-components"
+    "shared-ui": "file:../shared-component"
   },
   "devDependencies": {
-    "@module-federation/vite": "^1.1.7",
+    "@originjs/vite-plugin-federation": "^1.4.1",
     "@vitejs/plugin-react": "^4.3.1"
   }
 }
